@@ -1,0 +1,9 @@
+<li class="nav-item ms-2">
+  <%= form_with url: request.path, method: :get, local: true, class: "d-flex" do |form| %>
+    <% request.query_parameters.except('q', 'page').each do |key, value| %>
+      <%= hidden_field_tag key, value %>
+    <% end %>
+    <%= form.search_field :q, value: params[:q], placeholder: "Search logins", class: "form-control form-control-sm me-1", aria: { label: "Search logins" } %>
+    <%= form.submit "Search", class: "btn btn-light btn-sm" %>
+  <% end %>
+</li>
