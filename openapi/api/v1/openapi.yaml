@@ -34,6 +34,12 @@ paths:
           required: false
           schema:
             type: integer
+        - name: q
+          in: query
+          description: Case-insensitive login search query
+          required: false
+          schema:
+            type: string
       responses:
         '200':
           description: "A list of accounts."
@@ -153,6 +159,12 @@ paths:
           required: false
           schema:
             type: integer
+        - name: q
+          in: query
+          description: Case-insensitive login search query
+          required: false
+          schema:
+            type: string
       operationId: listSponsors
       responses:
         '200':

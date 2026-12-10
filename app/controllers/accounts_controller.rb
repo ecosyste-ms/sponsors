@@ -8,6 +8,7 @@ class AccountsController < ApplicationController
       scope = Account.visible.has_sponsors_listing
     end
     scope = scope.kind(params[:kind]) if params[:kind].present?
+    scope = scope.search(params[:q])
 
     if params[:sort].present? || params[:order].present?
       sort = sanitize_sort(Account.sortable_columns, default: 'active_sponsorships_count')
@@ -41,6 +42,7 @@ class AccountsController < ApplicationController
       scope = Account.visible.where('sponsorships_count > 0')
     end
     scope = scope.kind(params[:kind]) if params[:kind].present?
+    scope = scope.search(params[:q])
 
     if params[:sort].present? || params[:order].present?
       sort = sanitize_sort(Account.sortable_columns, default: 'active_sponsorships_count')
