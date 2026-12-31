@@ -17,6 +17,19 @@ class AccountMutualTest < ActiveSupport::TestCase
 end
 
 class AccountTest < ActiveSupport::TestCase
+  test "search matches logins case insensitively" do
+    matching = create(:account, login: "searchable-user")
+    create(:account, login: "other-user")
+
+    assert_equal [matching], Account.search("SEARCHABLE").to_a
+  end
+
+  test "search escapes SQL wildcard characters" do
+    create(:account, login: "searchable-user")
+
+    assert_empty Account.search("%").to_a
+  end
+
   test "hidden accounts are not imported again" do
     account = create(:account, :hidden, login: "hidden-user")
 

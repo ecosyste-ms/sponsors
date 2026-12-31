@@ -17,6 +17,18 @@ class Api::V1::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert json.is_a?(Array)
   end
 
+  test "should search maintainers by login" do
+    matching = create(:account, login: 'api-findable-maintainer')
+    other = create(:account, login: 'api-unrelated-maintainer')
+
+    get api_v1_accounts_path(q: 'FINDABLE')
+
+    assert_response :success
+    logins = JSON.parse(response.body).map { |account| account['login'] }
+    assert_includes logins, matching.login
+    assert_not_includes logins, other.login
+  end
+
   test "should show account as JSON" do
     get api_v1_account_path(@account)
     assert_response :success
@@ -58,6 +70,18 @@ class Api::V1::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     json = JSON.parse(response.body)
     assert json.is_a?(Array)
+  end
+
+  test "should search sponsors by login" do
+    matching = create(:account, login: 'api-findable-funder')
+    other = create(:account, login: 'api-unrelated-funder')
+
+    get '/api/v1/sponsors', params: { q: 'findable' }
+
+    assert_response :success
+    logins = JSON.parse(response.body).map { |account| account['login'] }
+    assert_includes logins, matching.login
+    assert_not_includes logins, other.login
   end
 
   test "should filter sponsors by active status in API" do

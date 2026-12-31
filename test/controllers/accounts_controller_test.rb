@@ -20,6 +20,26 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "should search maintainers by login" do
+    matching = create(:account, login: 'findable-maintainer')
+    other = create(:account, login: 'unrelated-maintainer')
+
+    get accounts_path(q: 'FINDABLE')
+
+    assert_response :success
+    assert_select 'a[href=?]', account_path(matching.login)
+    assert_select 'a[href=?]', account_path(other.login), count: 0
+    assert_select 'input[name=?][value=?]', 'q', 'FINDABLE'
+  end
+
+  test "maintainer search preserves other filters" do
+    get accounts_path(q: 'test', active: 'true', kind: 'user')
+
+    assert_response :success
+    assert_select 'input[type=?][name=?][value=?]', 'hidden', 'active', 'true'
+    assert_select 'input[type=?][name=?][value=?]', 'hidden', 'kind', 'user'
+  end
+
   test "should get index with sort and order parameters" do
     get accounts_path(sort: 'sponsors_count', order: 'desc')
     assert_response :success
@@ -69,6 +89,17 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     
     get sponsors_path(kind: 'organization')
     assert_response :success
+  end
+
+  test "should search sponsors by login" do
+    matching = create(:account, login: 'findable-funder')
+    other = create(:account, login: 'unrelated-funder')
+
+    get sponsors_path(q: 'findable')
+
+    assert_response :success
+    assert_select 'a[href=?]', account_path(matching.login)
+    assert_select 'a[href=?]', account_path(other.login), count: 0
   end
 
   test "should get sponsors page with sort parameters" do

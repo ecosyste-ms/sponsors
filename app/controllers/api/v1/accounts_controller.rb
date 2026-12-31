@@ -7,6 +7,7 @@ class Api::V1::AccountsController < Api::V1::ApplicationController
     else
       scope = Account.visible.has_sponsors_listing
     end
+    scope = scope.search(params[:q])
     scope = scope.order('sponsors_count desc, updated_at DESC')
     @pagy, @accounts = pagy(scope)
   end
@@ -25,6 +26,7 @@ class Api::V1::AccountsController < Api::V1::ApplicationController
     else
       scope = Account.visible.where('sponsorships_count > 0')
     end
+    scope = scope.search(params[:q])
     scope = scope.order('active_sponsorships_count desc, sponsorships_count desc, updated_at DESC')
     @pagy, @accounts = pagy(scope)
     render :index
